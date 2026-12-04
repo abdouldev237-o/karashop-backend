@@ -2,7 +2,7 @@ from pathlib import Path
 from datetime import timedelta
 
 from decouple import config, Csv
-
+from django.core.exceptions import ImproperlyConfigured
 
 # ==========================================================
 # BASE DIRECTORY
@@ -21,7 +21,7 @@ DEBUG = config("DEBUG", default=False, cast=bool)
 
 ALLOWED_HOSTS = config(
     "ALLOWED_HOSTS",
-    default="*",
+    default="localhost,127.0.0.1,.vercel.app",
     cast=Csv(),
 )
 
@@ -66,6 +66,8 @@ MIDDLEWARE = [
     # CORS must be before CommonMiddleware
     "corsheaders.middleware.CorsMiddleware",
 
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+
     "django.contrib.sessions.middleware.SessionMiddleware",
 
     "django.middleware.common.CommonMiddleware",
@@ -96,7 +98,9 @@ TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
 
-        "DIRS": ['templates'],
+        "DIRS": [
+            BASE_DIR / "templates",
+        ],
 
         "APP_DIRS": True,
 
@@ -130,59 +134,69 @@ ASGI_APPLICATION = "_config.asgi.application"
 # ==========================================================
 import dj_database_url
 DATABASE_URL = config("DATABASE_URL", default="")
-# DATABASES = {
-#         "default": dj_database_url.parse(
-#             DATABASE_URL,
-#             conn_max_age=0,
-#             ssl_require=True
-#         )
-#     }
+
+
+# ==========================================================
+# DATABASE
+# ==========================================================
+
+import dj_database_url
+
+DATABASE_URL = config(
+    "DATABASE_URL",
+    default="",
+)
 
 if DATABASE_URL:
+
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
             conn_max_age=0,
-            ssl_require=True
-        )
+            conn_health_checks=True,
+            ssl_require=True,
+        ),
     }
-else:
+
+elif DEBUG:
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-
             "NAME": BASE_DIR / "db.sqlite3",
-        }
+        },
     }
 
+else:
+
+    raise ImproperlyConfigured(
+        "DATABASE_URL is required in production."
+    )
 
 
 import cloudinary
-import cloudinary.uploader
-import cloudinary.api
+CLOUDINARY_NAME = config("CLOUDINARY_NAME")
+
+CLOUD_API_KEY = config("CLOUD_API_KEY")
+
+CLOUD_SECRET_KEY = config("CLOUD_SECRET_KEY")
+
 
 cloudinary.config(
-    cloud_name=config("CLOUDINARY_NAME"),
-    api_key=config("CLOUD_API_KEY"),
-    api_secret=config("CLOUD_API_KEY"),
-    secure=True
-) 
-DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+    cloud_name=CLOUDINARY_NAME,
+    api_key=CLOUD_API_KEY,
+    api_secret=CLOUD_SECRET_KEY,
+    secure=True,
+)
 
-STORAGES = {
-    "default":{
-        "BACKEND":"cloudinary_storage.storage.MediaCloudinaryStorage"
-    },
-    "staticfiles":{
-        "BACKEND":"whitenoise.storage.CompressedStaticFilesStorage"
-    }
+
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": CLOUDINARY_NAME,
+    "API_KEY": CLOUD_API_KEY,
+    "API_SECRET": CLOUD_SECRET_KEY,
+    "SECURE": True,
 }
 
-CLOUDINARY_STORAGE= {
-    "CLOUD_NAME":config("CLOUDINARY_NAME"),
-    "API_KEY":config("CLOUD_API_KEY"),
-    "API_SECRET":config("CLOUD_SECRET_KEY")
-}
 # STORAGES = {
 #     "default":{
 #         "BACKEND":"django.core.files.storage.FileSystemStorage"
@@ -257,9 +271,36 @@ USE_TZ = True
 # STATIC FILES
 # ==========================================================
 
-STATIC_URL = "static/"
-STATICFILES_DIRS = [ BASE_DIR / "static" ]
+# ==========================================================
+# STATIC FILES
+# ==========================================================
+
+STATIC_URL = "/static/"
+
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+] if (BASE_DIR / "static").exists() else []
+
+
+STORAGES = {
+
+    # User uploads are stored in Cloudinary.
+    "default": {
+        "BACKEND": (
+            "cloudinary_storage.storage.MediaCloudinaryStorage"
+        ),
+    },
+
+    # Admin, DRF and Django static files.
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        ),
+    },
+
+}
 # ==========================================================
 # MEDIA FILES
 # PROFILE AVATARS AND FUTURE PRODUCT FILES
@@ -399,10 +440,50 @@ CORS_ALLOW_ALL_ORIGINS = config(
     cast=bool,
 )
 
-if DEBUG:
-    CORS_ALLOW_CREDENTIALS = True
-else:
-    CORS_ALLOWED_ORIGINS = [
-        "localhost:5173",
-        "karashop-backend.vercel.app"
-    ]
+# ==========================================================
+# CORS
+# ==========================================================
+
+CORS_ALLOWED_ORIGINS = config(
+    "CORS_ALLOWED_ORIGINS",
+    default=(
+        "http://localhost:5173,"
+        "http://127.0.0.1:5173"
+    ),
+    cast=Csv(),
+)
+
+CORS_ALLOW_CREDENTIALS = True
+
+CORS_ALLOW_ALL_ORIGINS = False
+
+CORS_URLS_REGEX = r"^/api/.*$"
+
+
+# ==========================================================
+# CSRF TRUSTED ORIGINS
+# ==========================================================
+
+CSRF_TRUSTED_ORIGINS = config(
+    "CSRF_TRUSTED_ORIGINS",
+    default=(
+        "http://localhost:5173,"
+        "http://127.0.0.1:5173"
+    ),
+    cast=Csv(),
+)
+
+
+
+SECURE_PROXY_SSL_HEADER = (
+    "HTTP_X_FORWARDED_PROTO",
+    "https",
+)
+
+SECURE_SSL_REDIRECT = not DEBUG
+
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"

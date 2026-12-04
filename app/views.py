@@ -506,6 +506,7 @@ class ProductMyListView(ListAPIView):
 
     serializer_class = ProductOwnerSerializer
     permission_classes = [IsAuthenticated]
+    queryset = Product.objects.none()
 
     def list(self, request, *args, **kwargs):
 
@@ -529,8 +530,21 @@ class ProductMyListView(ListAPIView):
 
     def get_queryset(self):
 
+        if getattr(self, "swagger_fake_view", False):
+            return Product.objects.none()
+
+        user = self.request.user
+
+        if not user.is_authenticated:
+            return Product.objects.none()
+
+        profile = getattr(user, "profile", None)
+
+        if not profile or not profile.is_seller:
+            return Product.objects.none()
+
         return Product.objects.filter(
-            seller=self.request.user,
+            seller=user
         ).select_related(
             "seller",
             "category",

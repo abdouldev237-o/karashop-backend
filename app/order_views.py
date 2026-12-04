@@ -199,13 +199,26 @@ class MyOrdersView(generics.ListAPIView):
     """
 
     permission_classes = [permissions.IsAuthenticated]
+    queryset = Order.objects.none()
     serializer_class = OrderSerializer
 
     def get_queryset(self):
-        return (
-            get_order_queryset()
-            .filter(buyer=self.request.user)
-            .order_by("-created_at")
+
+        if getattr(self, "swagger_fake_view", False):
+            return Order.objects.none()
+
+        user = self.request.user
+
+        if not user.is_authenticated:
+            return Order.objects.none()
+
+        return Order.objects.filter(
+            buyer=user
+        ).select_related(
+            "product",
+            "seller",
+        ).order_by(
+            "-created_at"
         )
 
 
@@ -347,17 +360,30 @@ class SellerOrdersView(generics.ListAPIView):
 
     permission_classes = [permissions.IsAuthenticated]
     serializer_class = OrderSerializer
+    queryset = Order.objects.none()
 
     def get_queryset(self):
-        if not user_is_seller(self.request.user):
-            raise PermissionDenied(
-                "Only registered sellers can access seller orders."
-            )
 
-        return (
-            get_order_queryset()
-            .filter(seller=self.request.user)
-            .order_by("-created_at")
+        if getattr(self, "swagger_fake_view", False):
+            return Order.objects.none()
+
+        user = self.request.user
+
+        if not user.is_authenticated:
+            return Order.objects.none()
+
+        profile = getattr(user, "profile", None)
+
+        if not profile or not profile.is_seller:
+            return Order.objects.none()
+
+        return Order.objects.filter(
+        seller=user
+        ).select_related(
+            "buyer",
+            "product",
+        ).order_by(
+            "-created_at"
         )
 
 
