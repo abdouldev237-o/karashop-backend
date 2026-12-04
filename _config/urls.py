@@ -13,12 +13,16 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
+from .views import home
+
 
 # ==========================================================
 # KARA SHOP ROOT URL CONFIGURATION
 # ==========================================================
 
 urlpatterns = [
+
+    path("", home, name="home"),
 
     # ------------------------------------------------------
     # DJANGO ADMIN
