@@ -76,6 +76,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
 
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware"
 ]
 
 
@@ -172,7 +173,7 @@ STORAGES = {
         "BACKEND":"cloudinary_storage.storage.MediaCloudinaryStorage"
     },
     "staticfiles":{
-        "BACKEND":"django.contrib.staticfiles.storage.StaticFilesStorage"
+        "BACKEND":"whitenoise.storage.CompressedManifestStaticFilesStorage"
     }
 }
 
@@ -256,8 +257,8 @@ USE_TZ = True
 # ==========================================================
 
 STATIC_URL = "static/"
-
-
+STATICFILES_DIRS = [ BASE_DIR / "static" ]
+STATIC_ROOT = BASE_DIR / "staticfiles"
 # ==========================================================
 # MEDIA FILES
 # PROFILE AVATARS AND FUTURE PRODUCT FILES
