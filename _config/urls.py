@@ -13,7 +13,7 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
-from .views import home
+from .views import home, health
 
 
 # ==========================================================
@@ -23,6 +23,7 @@ from .views import home
 urlpatterns = [
 
     path("", home, name="home"),
+    path("api/health/", health, name="health"),
 
     # ------------------------------------------------------
     # DJANGO ADMIN

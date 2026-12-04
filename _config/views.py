@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.shortcuts import render
+from django.http import JsonResponse
 
 
 def home(request):
@@ -28,3 +29,12 @@ def home(request):
         "home.html",
         context,
     )
+
+def health(request):
+    return JsonResponse({
+        "status":"OK",
+        "message":"KaraShop Backend is running",
+        "author":"Abdoulwahab Oumar",
+        "developer":"Abdoulwahab Oumar",
+        "whatsapp_phone_number":"+237 6 93 14 92 22"
+    })    
