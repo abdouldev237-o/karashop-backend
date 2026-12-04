@@ -32,7 +32,7 @@ ALLOWED_HOSTS = config(
 
 INSTALLED_APPS = [
 
-    # Django applications
+    # Django
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -40,19 +40,20 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    # Third-party applications
+    # Cloudinary storage
+    "cloudinary_storage",
+    "cloudinary",
+
+    # Third-party
     "rest_framework",
     "corsheaders",
     "django_filters",
     "drf_spectacular",
-    "cloudinary",
-    
 
-    # KaraShop applications
+    # KaraShop
     "users.apps.UsersConfig",
     "app.apps.AppConfig",
 ]
-
 
 # ==========================================================
 # MIDDLEWARE
