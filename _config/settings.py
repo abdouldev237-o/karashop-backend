@@ -296,7 +296,7 @@ STORAGES = {
     # Admin, DRF and Django static files.
     "staticfiles": {
         "BACKEND": (
-            "whitenoise.storage.CompressedManifestStaticFilesStorage"
+            "whitenoise.storage.CompressedStaticFilesStorage"
         ),
     },
 
