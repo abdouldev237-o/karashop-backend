@@ -64,11 +64,13 @@ MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
 
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
 
     # CORS must be before CommonMiddleware
+    "corsheaders.middleware.CorsMiddleware",
     
 
-    "whitenoise.middleware.WhiteNoiseMiddleware",
+    
 
     "django.contrib.sessions.middleware.SessionMiddleware",
 
@@ -176,12 +178,12 @@ CLOUD_API_KEY = config("CLOUD_API_KEY")
 CLOUD_SECRET_KEY = config("CLOUD_SECRET_KEY")
 
 
-cloudinary.config(
-    cloud_name=CLOUDINARY_NAME,
-    api_key=CLOUD_API_KEY,
-    api_secret=CLOUD_SECRET_KEY,
-    secure=True,
-)
+# cloudinary.config(
+#     cloud_name=CLOUDINARY_NAME,
+#     api_key=CLOUD_API_KEY,
+#     api_secret=CLOUD_SECRET_KEY,
+#     secure=True,
+# )
 
 
 CLOUDINARY_STORAGE = {
@@ -426,32 +428,28 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 KARASHOP_MAX_PDF_SIZE_MB = 20
 
-
-
-CORS_ALLOW_ALL_ORIGINS = config(
-    "CORS_ALLOW_ALL_ORIGINS",
-    default=False,
-    cast=bool,
-)
-
 # ==========================================================
-# CORS
+# CORS CONFIGURATION
 # ==========================================================
 
-CORS_ALLOWED_ORIGINS = config(
-    "CORS_ALLOWED_ORIGINS",
-    default=(
-        "http://localhost:5173,"
-        "http://127.0.0.1:5173",
-        "karashop.vercel.app"
-    ),
-    cast=Csv(),
-)
 
+CORS_ALLOWED_ORIGINS = [
+    # Local React development
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+
+
+    # Production React frontend
+    "https://karashop.vercel.app",
+]
+
+# Allow cookies and credentialed requests
 CORS_ALLOW_CREDENTIALS = True
 
+# Never combine wildcard origins with credentials
 CORS_ALLOW_ALL_ORIGINS = False
 
+# Apply CORS to API endpoints
 CORS_URLS_REGEX = r"^/api/.*$"
 
 
@@ -459,14 +457,11 @@ CORS_URLS_REGEX = r"^/api/.*$"
 # CSRF TRUSTED ORIGINS
 # ==========================================================
 
-CSRF_TRUSTED_ORIGINS = config(
-    "CSRF_TRUSTED_ORIGINS",
-    default=(
-        "http://localhost:5173,"
-        "http://127.0.0.1:5173"
-    ),
-    cast=Csv(),
-)
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://karashop.vercel.app",
+]
 
 
 
