@@ -133,7 +133,7 @@ class Product(models.Model):
         related_name="products",
     )
 
-    title = models.CharField(max_length=255)
+    title = models.CharField(max_length=355)
 
     slug = models.SlugField(
         max_length=280,
@@ -152,23 +152,26 @@ class Product(models.Model):
 
     cover = models.ImageField(
         upload_to="products/covers/",
+        max_length=1000,
         storage=MediaCloudinaryStorage(),
     )
 
     pdf_file = models.FileField(
         upload_to="products/pdfs/",
+        max_length=1000,
         storage=RawMediaCloudinaryStorage(),
     )
 
     preview_file = models.FileField(
         upload_to="products/previews/",
+        max_length=1000,
         storage=RawMediaCloudinaryStorage(),
         blank=True,
         null=True,
     )
 
     preview_url = models.URLField(
-        max_length=1024,
+        max_length=3024,
         blank=True,
         editable=False,
     )
@@ -176,7 +179,7 @@ class Product(models.Model):
     pages_count = models.IntegerField(default=0)
 
     language = models.CharField(
-        max_length=10,
+        max_length=50,
         default="fr",
     )
 

@@ -61,6 +61,7 @@ INSTALLED_APPS = [
 # ==========================================================
 
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
 
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -431,10 +432,12 @@ KARASHOP_MAX_PDF_SIZE_MB = 20
 # CORS CONFIGURATION
 # ==========================================================
 
+
 CORS_ALLOWED_ORIGINS = [
     # Local React development
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+
 
     # Production React frontend
     "https://karashop.vercel.app",
