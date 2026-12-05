@@ -445,7 +445,7 @@ CORS_ALLOWED_ORIGINS = [
     
 ]
 
-FRONTEND_URL= "https://karashop-cm.vercel.app/""
+FRONTEND_URL= "https://karashop-cm.vercel.app/"
 
 # Allow cookies and credentialed requests
 CORS_ALLOW_CREDENTIALS = True
