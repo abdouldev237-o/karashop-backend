@@ -1,6 +1,6 @@
 from pathlib import Path
 from datetime import timedelta
-
+import dj_database_url
 from decouple import config, Csv
 from django.core.exceptions import ImproperlyConfigured
 
@@ -33,6 +33,7 @@ ALLOWED_HOSTS = config(
 INSTALLED_APPS = [
 
     # Django
+    "corsheaders",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -46,7 +47,7 @@ INSTALLED_APPS = [
 
     # Third-party
     "rest_framework",
-    "corsheaders",
+    
     "django_filters",
     "drf_spectacular",
 
@@ -60,11 +61,12 @@ INSTALLED_APPS = [
 # ==========================================================
 
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
 
     "django.middleware.security.SecurityMiddleware",
 
     # CORS must be before CommonMiddleware
-    "corsheaders.middleware.CorsMiddleware",
+    
 
     "whitenoise.middleware.WhiteNoiseMiddleware",
 
@@ -132,15 +134,7 @@ ASGI_APPLICATION = "_config.asgi.application"
 # DATABASE
 # SQLITE FOR DEVELOPMENT
 # ==========================================================
-import dj_database_url
-DATABASE_URL = config("DATABASE_URL", default="")
 
-
-# ==========================================================
-# DATABASE
-# ==========================================================
-
-import dj_database_url
 
 DATABASE_URL = config(
     "DATABASE_URL",
@@ -448,7 +442,8 @@ CORS_ALLOWED_ORIGINS = config(
     "CORS_ALLOWED_ORIGINS",
     default=(
         "http://localhost:5173,"
-        "http://127.0.0.1:5173"
+        "http://127.0.0.1:5173",
+        "karashop.vercel.app"
     ),
     cast=Csv(),
 )
