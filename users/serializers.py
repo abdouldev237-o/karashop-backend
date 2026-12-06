@@ -141,6 +141,20 @@ class RegisterSerializer(serializers.ModelSerializer):
                 "Le numéro de téléphone est obligatoire."
             )
 
+        if value.startswith('00'):
+            value = '+' + value[2:] 
+        elif value.startswith('237') and len(value) == 12 :
+            value = '+' + value
+        elif value.startswith('0'):
+            value = '+' + value[1:] 
+        elif len(value) == 9:
+            value = "+237" + value
+
+        if len(value) != 13 or not re.match(r'^\+237[62]\d{8}$', value):
+            raise serializers.ValidationError(
+                "Numero in valide. Ex 693149222"
+            )    
+
         if User.objects.filter(phone=value).exists():
             raise serializers.ValidationError(
                 "Ce numéro de téléphone est déjà utilisé."

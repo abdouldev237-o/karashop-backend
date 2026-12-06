@@ -440,12 +440,12 @@ CORS_ALLOWED_ORIGINS = [
 
 
     # Production React frontend
-    "https://karashop.vercel.app",
-    "https://karashop-cm.vercel.app/",
+    "https://karashop-cm.vercel.app",
+    "https://karashop-cm.vercel.app",
     
 ]
 
-FRONTEND_URL= "https://karashop-cm.vercel.app/"
+FRONTEND_URL= "https://karashop-cm.vercel.app"
 
 # Allow cookies and credentialed requests
 CORS_ALLOW_CREDENTIALS = True
@@ -464,7 +464,7 @@ CORS_URLS_REGEX = r"^/api/.*$"
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
-    "https://karashop-cm.vercel.app/",
+    "https://karashop-cm.vercel.app",
 ]
 
 
