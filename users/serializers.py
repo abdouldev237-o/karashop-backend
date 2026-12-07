@@ -211,6 +211,23 @@ class RegisterSerializer(serializers.ModelSerializer):
 # USERNAME / EMAIL / PHONE
 # ==========================================================
 
+
+def normalize_phone_number(identifier):
+    cleaned = re.sub(r'[\s\-\(\)]', '', identifier.strip())
+    if cleaned.startswith('+237'):
+        return cleaned
+
+    if cleaned.startswith('237'):
+        return '+' + cleaned
+
+    if cleaned.startswith('0') and len(cleaned) == 10:
+        return '+237' + cleaned[1:]
+    
+    if len(cleaned) == 9 and cleaned[0] in ('6', '2'):
+        return '+237' + cleaned
+
+    return '+237'
+
 class LoginSerializer(serializers.Serializer):
 
     identifier = serializers.CharField(
@@ -237,13 +254,15 @@ class LoginSerializer(serializers.Serializer):
 
         password = attrs.get("password")
 
+        normalize_phone_number = normalize_phone_number(identifier)
+
         candidate = User.objects.filter(
 
             Q(username__iexact=identifier)
 
             | Q(email__iexact=identifier)
 
-            | Q(phone=identifier)
+            | Q(phone=normalize_phone_number)
 
         ).first()
 
