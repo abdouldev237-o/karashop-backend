@@ -254,7 +254,7 @@ class LoginSerializer(serializers.Serializer):
 
         password = attrs.get("password")
 
-        normalize_phone_number = normalize_phone_number(identifier)
+        normalize_phone = normalize_phone_number(identifier)
 
         candidate = User.objects.filter(
 
@@ -262,7 +262,7 @@ class LoginSerializer(serializers.Serializer):
 
             | Q(email__iexact=identifier)
 
-            | Q(phone=normalize_phone_number)
+            | Q(phone=normalize_phone)
 
         ).first()
 
